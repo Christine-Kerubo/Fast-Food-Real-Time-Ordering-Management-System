@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>GambiiBite &mdash; Admin Portal</title>
+<link rel="stylesheet" href="auth.css" />
+</head>
+<body>
+<div class="auth-wrap">
+<div class="auth-box">
+  <div class="auth-logo">&#127828; Gambii<span>Bite</span></div>
+  <div class="auth-sub">Admin Portal</div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('login')">Login</button>
+    <button class="tab-btn" onclick="switchTab('signup')">Sign Up</button>
+  </div>
+
+  <!-- ── LOGIN ── -->
+  <div class="form-panel active" id="panelLogin">
+    <div class="msg" id="loginMsg"></div>
+    <div class="form-group">
+      <label>Email or Phone Number</label>
+      <div class="input-wrap">
+        <span class="input-icon">&#128100;</span>
+        <input type="text" id="loginId" placeholder="email@example.com or 0712345678" />
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">&#128274;</span>
+        <input type="password" id="loginPass" placeholder="Your password"
+               onkeydown="if(event.key==='Enter') doLogin()" />
+        <button type="button" class="eye-btn" onclick="toggleEye('loginPass',this)" title="Show/hide password">&#128065;</button>
+      </div>
+    </div>
+    <button class="submit-btn" id="loginBtn" onclick="doLogin()">Sign In</button>
+    <div class="login-hint">Use your email or phone number to log in</div>
+  </div>
+
+  <!-- ── SIGNUP ── -->
+  <div class="form-panel" id="panelSignup">
+    <div class="msg" id="signupMsg"></div>
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <div class="input-wrap">
+        <span class="input-icon">&#128100;</span>
+        <input type="text" id="signupName" placeholder="e.g. Wanjiku Kamau" maxlength="20"
+               oninput="validateName()" />
+      </div>
+      <div class="field-hint" id="hintName"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Email Address</label>
+      <div class="input-wrap">
+        <span class="input-icon">&#9993;</span>
+        <input type="email" id="signupEmail" placeholder="you@example.com"
+               oninput="validateEmail()" />
+      </div>
+      <div class="field-hint" id="hintEmail"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Phone Number</label>
+      <div class="input-wrap">
+        <span class="input-icon">&#128241;</span>
+        <input type="tel" id="signupPhone" placeholder="e.g. 0712345678 or +254712345678"
+               oninput="validatePhone()" />
+      </div>
+      <div class="field-hint" id="hintPhone"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">&#128274;</span>
+        <input type="password" id="signupPass" placeholder="Min 8 chars, upper, lower, number"
+               oninput="validatePassword()" />
+        <button type="button" class="eye-btn" onclick="toggleEye('signupPass',this)" title="Show/hide password">&#128065;</button>
+      </div>
+      <div class="pw-strength"><div class="pw-strength-bar" id="pwBar"></div></div>
+      <div class="pw-label" id="pwLabel"></div>
+      <div class="field-hint" id="hintPass"></div>
+    </div>
+
+    <div class="form-group">
+      <label>Confirm Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">&#128274;</span>
+        <input type="password" id="signupConfirm" placeholder="Re-enter your password"
+               oninput="validateConfirm()" onkeydown="if(event.key==='Enter') doSignup()" />
+        <button type="button" class="eye-btn" onclick="toggleEye('signupConfirm',this)" title="Show/hide password">&#128065;</button>
+      </div>
+      <div class="field-hint" id="hintConfirm"></div>
+    </div>
+
+    <button class="submit-btn" id="signupBtn" onclick="doSignup()">Create Account</button>
+  </div>
+
+  <a href="landing.html" class="back-link">&#8592; Back to home</a>
+</div>
+</div>
+
+<script>
+var API = 'http://localhost:3000/api';
+
+/* ── SHOW/HIDE PASSWORD ── */
+function toggleEye(inputId, btn) {
+  var inp = document.getElementById(inputId);
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    btn.textContent = '\u{1F648}'; /* eyes open */
+  } else {
+    inp.type = 'password';
+    btn.textContent = '\u{1F441}'; /* eye */
+  }
+}
+
+/* ── TAB SWITCH ── */
+function switchTab(tab) {
+  document.getElementById('panelLogin').classList.toggle('active', tab === 'login');
+  document.getElementById('panelSignup').classList.toggle('active', tab === 'signup');
+  document.querySelectorAll('.tab-btn').forEach(function(b, i) {
+    b.classList.toggle('active', (i===0&&tab==='login')||(i===1&&tab==='signup'));
+  });
+}
+
+/* ── HELPERS ── */
+function showMsg(id, text, type) {
+  var el = document.getElementById(id);
+  el.textContent = text; el.className = 'msg ' + type + ' show';
+}
+function hideMsg(id) { document.getElementById(id).className = 'msg'; }
+function setHint(id, text, type) {
+  var el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'field-hint ' + (text ? type : '');
+}
+function setInputState(inputId, state) {
+  var el = document.getElementById(inputId);
+  el.classList.remove('valid','invalid');
+  if (state) el.classList.add(state);
+}
+
+/* ── VALIDATORS ── */
+function validateName() {
+  var v = document.getElementById('signupName').value.trim();
+  if (!v) { setHint('hintName','',''); setInputState('signupName',''); return false; }
+  if (/[0-9]/.test(v))          { setHint('hintName','Name cannot contain numbers.','error');       setInputState('signupName','invalid'); return false; }
+  if (v.length < 2)             { setHint('hintName','Name is too short (min 2 letters).','error'); setInputState('signupName','invalid'); return false; }
+  if (v.length > 20)            { setHint('hintName','Name cannot exceed 20 characters.','error');  setInputState('signupName','invalid'); return false; }
+  if (!/^[A-Za-z\s'-]+$/.test(v)){ setHint('hintName','Letters only, no special characters.','error'); setInputState('signupName','invalid'); return false; }
+  setHint('hintName','Looks good!','ok'); setInputState('signupName','valid'); return true;
+}
+
+function validateEmail() {
+  var v = document.getElementById('signupEmail').value.trim();
+  if (!v) { setHint('hintEmail','',''); setInputState('signupEmail',''); return false; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+    setHint('hintEmail','Must contain @ and a domain (e.g. you@gmail.com)','error');
+    setInputState('signupEmail','invalid'); return false;
+  }
+  setHint('hintEmail','Valid email!','ok'); setInputState('signupEmail','valid'); return true;
+}
+
+function validatePhone() {
+  var v = document.getElementById('signupPhone').value.trim();
+  var clean = v.replace(/[\s\-()]/g,'');
+  if (!v) { setHint('hintPhone','',''); setInputState('signupPhone',''); return false; }
+  if (!/^\+?[0-9]{10,15}$/.test(clean)) {
+    setHint('hintPhone','Must be at least 10 digits (numbers only).','error');
+    setInputState('signupPhone','invalid'); return false;
+  }
+  setHint('hintPhone','Valid phone number!','ok'); setInputState('signupPhone','valid'); return true;
+}
+
+function validatePassword() {
+  var v = document.getElementById('signupPass').value;
+  var bar = document.getElementById('pwBar');
+  var lbl = document.getElementById('pwLabel');
+  if (!v) { bar.style.width='0'; lbl.textContent=''; setHint('hintPass','',''); setInputState('signupPass',''); return false; }
+  var score = 0;
+  if (v.length >= 8)           score++;
+  if (/[A-Z]/.test(v))         score++;
+  if (/[a-z]/.test(v))         score++;
+  if (/[0-9]/.test(v))         score++;
+  if (/[^A-Za-z0-9]/.test(v))  score++;
+  var colors = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#27ae60'];
+  var labels = ['Very weak','Weak','Fair','Strong','Very strong'];
+  bar.style.width = (score*20)+'%';
+  bar.style.background = colors[score-1]||'#eee';
+  lbl.textContent = labels[score-1]||'';
+  if (score < 3 || v.length < 8) {
+    setHint('hintPass','Need uppercase, lowercase and a number (min 8 chars).','error');
+    setInputState('signupPass','invalid'); return false;
+  }
+  setHint('hintPass','Strong password!','ok'); setInputState('signupPass','valid');
+  validateConfirm(); /* re-check confirm when password changes */
+  return true;
+}
+
+function validateConfirm() {
+  var pass    = document.getElementById('signupPass').value;
+  var confirm = document.getElementById('signupConfirm').value;
+  if (!confirm) { setHint('hintConfirm','',''); setInputState('signupConfirm',''); return false; }
+  if (pass !== confirm) {
+    setHint('hintConfirm','Passwords do not match.','error');
+    setInputState('signupConfirm','invalid'); return false;
+  }
+  setHint('hintConfirm','Passwords match!','ok'); setInputState('signupConfirm','valid'); return true;
+}
+
+/* ── LOGIN ── */
+function doLogin() {
+  var id   = document.getElementById('loginId').value.trim();
+  var pass = document.getElementById('loginPass').value;
+  hideMsg('loginMsg');
+  if (!id || !pass) { showMsg('loginMsg','Please fill in all fields.','error'); return; }
+  var btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  fetch(API + '/auth/login', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ identifier: id, password: pass })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    if (data.status === 'success') {
+      localStorage.setItem('gb_token', data.token);
+      localStorage.setItem('gb_admin', JSON.stringify(data.admin));
+      showMsg('loginMsg', 'Welcome back, ' + (data.admin.full_name || data.admin.username) + '!', 'success');
+      setTimeout(function(){ window.location.href = 'admin.html'; }, 700);
+    } else {
+      showMsg('loginMsg', data.message, 'error');
+      btn.disabled = false; btn.textContent = 'Sign In';
+    }
+  })
+  .catch(function(){
+    showMsg('loginMsg','Cannot connect to server. Is it running?','error');
+    btn.disabled = false; btn.textContent = 'Sign In';
+  });
+}
+
+/* ── SIGNUP ── */
+function doSignup() {
+  hideMsg('signupMsg');
+  var ok = validateName() & validateEmail() & validatePhone() & validatePassword() & validateConfirm();
+  if (!ok) { showMsg('signupMsg','Please fix the errors above.','error'); return; }
+  var pass    = document.getElementById('signupPass').value;
+  var confirm = document.getElementById('signupConfirm').value;
+  if (pass !== confirm) { showMsg('signupMsg','Passwords do not match.','error'); return; }
+  var btn = document.getElementById('signupBtn');
+  btn.disabled = true; btn.textContent = 'Creating account...';
+  fetch(API + '/auth/signup', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      full_name: document.getElementById('signupName').value.trim(),
+      email:     document.getElementById('signupEmail').value.trim(),
+      phone:     document.getElementById('signupPhone').value.trim(),
+      password:  pass
+    })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    if (data.status === 'success') {
+      localStorage.setItem('gb_token', data.token);
+      localStorage.setItem('gb_admin', JSON.stringify(data.admin));
+      showMsg('signupMsg','Account created! Redirecting...','success');
+      setTimeout(function(){ window.location.href = 'admin.html'; }, 700);
+    } else {
+      showMsg('signupMsg', data.message, 'error');
+      btn.disabled = false; btn.textContent = 'Create Account';
+    }
+  })
+  .catch(function(){
+    showMsg('signupMsg','Cannot connect to server. Is it running?','error');
+    btn.disabled = false; btn.textContent = 'Create Account';
+  });
+}
+
+if (localStorage.getItem('gb_token')) { window.location.href = 'admin.html'; }
+</script>
+</body>
+</html>

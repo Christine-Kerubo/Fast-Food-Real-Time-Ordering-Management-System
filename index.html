@@ -1,0 +1,897 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GambiiBite - Order Online</title>
+    <link rel="stylesheet" href="client.css" />
+    <script>
+      if (window.location.port === '5500' || window.location.port === '5501') {
+        window.location.replace('landing.html');
+      }
+    </script>
+  </head>
+  <body>
+    <header>
+      <div class="logo">&#127828; Gambii<span>Bite</span></div>
+      <div class="header-right">
+        <div class="time-badge" id="timeBadge"></div>
+        <button class="track-btn" onclick="openTracker()">
+          &#128205; Track Order
+        </button>
+        <button class="cart-btn" onclick="openCart()">
+          &#128722; Cart <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="hero">
+      <div class="hero-content">
+        <h1>Kenyan Flavours, Fast &amp; Fresh &#127472;&#127466;</h1>
+        <p>
+          From Nyama Choma to Pilau &mdash; order your favourite meal in seconds
+        </p>
+        <div class="suggestion-badge" id="suggestionBadge"></div>
+      </div>
+    </div>
+
+    <div class="filters-bar">
+      <div class="search-wrap">
+        <span class="search-icon">&#128269;</span>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search food or drinks..."
+          oninput="renderMenu()"
+        />
+      </div>
+      <div class="cat-filters" id="catFilters"></div>
+    </div>
+
+    <div class="menu-section">
+      <div class="section-title" id="menuTitle">All Items</div>
+      <div class="menu-grid" id="menuGrid">
+        <div class="no-results">Loading menu...</div>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay" onclick="closeCart()"></div>
+
+    <div class="cart-sidebar" id="cartSidebar">
+      <div class="cart-header">
+        <h2>&#128722; Your Order</h2>
+        <button class="close-btn" onclick="closeCart()">&#10005;</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="checkout-form" id="checkoutForm" style="display: none">
+        <div class="cart-total">
+          <span>Total</span>
+          <span id="cartTotal">KSh 0</span>
+        </div>
+        <div class="form-row">
+          <label>Your Name <span class="required">*</span></label>
+          <input type="text" id="custName" placeholder="e.g. Wanjiku Kamau" />
+          <div class="form-error" id="nameError">Please enter your name.</div>
+        </div>
+        <div class="form-row">
+          <label>Order Type</label>
+          <div class="order-type-row">
+            <button class="type-btn selected" id="typeEatin" onclick="selectType('eatin')">
+              &#127869; Eat-in
+            </button>
+            <button class="type-btn" id="typeTakeaway" onclick="selectType('takeaway')">
+              &#129361; Takeaway
+            </button>
+          </div>
+        </div>
+        <button class="place-order-btn" id="proceedBtn" onclick="proceedToPayment()">
+          Proceed to Payment &#128179;
+        </button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="successModal">
+      <div class="modal">
+        <div class="modal-icon">&#127881;</div>
+        <h2>Order Placed!</h2>
+        <p>Your order has been received and is being prepared.</p>
+        <div class="modal-order-id" id="modalOrderId"></div>
+        <p style="font-size: 0.82rem; color: var(--muted)">
+          Use this ID to track your order.
+        </p>
+        <button class="modal-close-btn" onclick="closeModal()">
+          Asante, Thanks!
+        </button>
+      </div>
+    </div>
+
+    <div class="modal-overlay" id="trackerModal" onclick="closeTracker()">
+      <div class="modal tracker-modal-box" onclick="event.stopPropagation()">
+        <div class="tracker-modal-header">
+          <div>
+            <div class="tracker-modal-title">&#128205; Track Your Order</div>
+            <div class="tracker-modal-sub">
+              Enter your Order ID for live status
+            </div>
+          </div>
+          <button
+            class="tracker-close-btn"
+            onclick="closeTracker()"
+            title="Close"
+          >
+            &#10005;
+          </button>
+        </div>
+        <div class="tracker-search">
+          <input
+            type="text"
+            id="trackInput"
+            placeholder="e.g. GB-LX3K2A-9F2B"
+            oninput="this.value = this.value.toUpperCase()"
+          />
+          <button onclick="trackOrder()">Track &rarr;</button>
+        </div>
+        <div id="trackerResult"></div>
+      </div>
+    </div>
+
+    <footer>
+      &copy; 2026 GambiiBite &mdash; Nairobi, Kenya &#127472;&#127466;
+    </footer>
+
+    <!-- PAYMENT MODAL -->
+    <div class="modal-overlay" id="paymentModal" onclick="closePaymentModal()">
+      <div class="modal payment-modal-box" onclick="event.stopPropagation()">
+        <div class="payment-modal-header">
+          <h3>&#128179; Complete Payment</h3>
+          <button class="tracker-close-btn" style="background:rgba(255,255,255,0.2);border-color:rgba(255,255,255,0.3);color:#fff" onclick="closePaymentModal()">&#10005;</button>
+        </div>
+        <div class="payment-modal-body">
+
+          <!-- Order summary -->
+          <div class="pay-summary">
+            <div class="pay-summary-title">Order Summary</div>
+            <div class="pay-summary-items" id="paySummaryItems"></div>
+            <div class="pay-summary-total">
+              <span>Total</span>
+              <span id="paySummaryTotal">KSh 0</span>
+            </div>
+          </div>
+
+          <!-- Payment method selection -->
+          <div class="pay-method-title">Select Payment Method</div>
+          <div class="pay-methods">
+            <div class="pay-method-card" id="pmCash" onclick="selectPayMethod('Cash')">
+              <div class="pay-method-icon">&#128181;</div>
+              <div class="pay-method-name">Cash</div>
+              <div class="pay-method-hint">Pay at counter</div>
+            </div>
+            <div class="pay-method-card" id="pmMpesa" onclick="selectPayMethod('M-Pesa')">
+              <div class="pay-method-icon">&#128241;</div>
+              <div class="pay-method-name">M-Pesa</div>
+              <div class="pay-method-hint">Lipa na M-Pesa</div>
+            </div>
+            <div class="pay-method-card" id="pmCard" onclick="selectPayMethod('Card')">
+              <div class="pay-method-icon">&#128179;</div>
+              <div class="pay-method-name">Card</div>
+              <div class="pay-method-hint">Visa / Mastercard</div>
+            </div>
+          </div>
+
+          <!-- M-Pesa instructions -->
+          <div class="mpesa-box" id="mpesaBox">
+            <div class="mpesa-box-title">&#128241; How to pay via M-Pesa</div>
+            <ol>
+              <li>Go to M-Pesa on your phone</li>
+              <li>Select <strong>Lipa na M-Pesa &rarr; Buy Goods</strong></li>
+              <li>Enter Till Number: <strong>123456</strong></li>
+              <li>Enter amount: <strong id="mpesaAmount"></strong></li>
+              <li>Enter your M-Pesa PIN and confirm</li>
+            </ol>
+          </div>
+
+          <!-- Card instructions -->
+          <div class="card-box" id="cardBox">
+            <p>&#128179; Please have your card ready. Our staff will bring the card reader to your table after confirming your order.</p>
+          </div>
+
+          <div class="pay-error" id="payModalError">Please select a payment method.</div>
+
+          <button class="pay-confirm-btn" id="payConfirmBtn" onclick="confirmPayment()">
+            &#9989; Confirm &amp; Place Order
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CART TOAST -->
+    <div class="cart-toast" id="cartToast">
+      <img class="cart-toast-img" id="cartToastImg" src="" alt="" />
+      <div class="cart-toast-text">
+        <div class="cart-toast-name" id="cartToastName"></div>
+        <div class="cart-toast-sub">Added to cart</div>
+      </div>
+      <div class="cart-toast-price" id="cartToastPrice"></div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+      var cart = [];
+      var activeCategory = "All";
+      var orderType = "eatin";
+      var menuCache = [];
+
+      var STEPS = [
+        {
+          key: "Pending",
+          icon: "&#128203;",
+          label: "Order Received",
+          desc: "Your order has been received by the kitchen.",
+        },
+        {
+          key: "Preparing",
+          icon: "&#128104;&#8205;&#127859;",
+          label: "Being Prepared",
+          desc: "The kitchen is preparing your meal right now.",
+        },
+        {
+          key: "Completed",
+          icon: "&#9989;",
+          label: "Ready!",
+          desc: "Your order is ready. Enjoy your meal!",
+        },
+      ];
+
+      function init() {
+        updateTimeBadge();
+        setInterval(updateTimeBadge, 60000);
+        renderCategories();
+        loadMenu();
+      }
+
+      function updateTimeBadge() {
+        var now = new Date(),
+          h = now.getHours(),
+          m = now.getMinutes();
+        var ampm = h >= 12 ? "PM" : "AM",
+          hh = h % 12 || 12;
+        document.getElementById("timeBadge").textContent =
+          hh + ":" + (m < 10 ? "0" : "") + m + " " + ampm;
+        document.getElementById("suggestionBadge").textContent =
+          "Try our " + getTimeSuggestion() + " specials";
+      }
+
+      function renderCategories() {
+        var cats = ["All", "Breakfast", "Lunch", "Dinner", "Snacks", "Drinks"];
+        var html = "";
+        for (var i = 0; i < cats.length; i++) {
+          var c = cats[i];
+          html +=
+            '<button class="cat-btn' +
+            (c === activeCategory ? " active" : "") +
+            '" onclick="filterCat(\'' +
+            c +
+            "')\">" +
+            c +
+            "</button>";
+        }
+        document.getElementById("catFilters").innerHTML = html;
+      }
+
+      function filterCat(cat) {
+        activeCategory = cat;
+        renderCategories();
+        renderMenu();
+      }
+
+      function loadMenu() {
+        document.getElementById("menuGrid").innerHTML =
+          '<div class="no-results">Loading menu...</div>';
+        DB.getMenu()
+          .then(function (items) {
+            menuCache = items;
+            renderMenu();
+          })
+          .catch(function () {
+            document.getElementById("menuGrid").innerHTML =
+              '<div class="no-results">Could not load menu. Is the server running?</div>';
+          });
+      }
+
+      function renderMenu() {
+        var search = document
+          .getElementById("searchInput")
+          .value.trim()
+          .toLowerCase();
+        var items = [];
+        for (var i = 0; i < menuCache.length; i++) {
+          var item = menuCache[i];
+          if (activeCategory !== "All" && item.category !== activeCategory)
+            continue;
+          if (search) {
+            var nm = item.name.toLowerCase().indexOf(search) !== -1;
+            var dc =
+              (item.description || "").toLowerCase().indexOf(search) !== -1;
+            if (!nm && !dc) continue;
+          }
+          items.push(item);
+        }
+
+        var label = activeCategory === "All" ? "All Items" : activeCategory;
+        document.getElementById("menuTitle").textContent =
+          label + " (" + items.length + ")";
+
+        var grid = document.getElementById("menuGrid");
+        if (!items.length) {
+          grid.innerHTML = '<div class="no-results">No items found.</div>';
+          return;
+        }
+
+        var html = "";
+        var fallbacks = {
+          Breakfast:
+            "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?w=600&q=80",
+          Lunch:
+            "https://images.unsplash.com/photo-1547592180-85f173990554?w=600&q=80",
+          Dinner:
+            "https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=600&q=80",
+          Snacks:
+            "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&q=80",
+          Drinks:
+            "https://images.unsplash.com/photo-1551538827-9c037cb4f32a?w=600&q=80",
+        };
+        for (var j = 0; j < items.length; j++) {
+          var it = items[j];
+          var imgSrc =
+            it.image && it.image.trim()
+              ? it.image
+              : fallbacks[it.category] || fallbacks["Lunch"];
+          var addBtn = it.available
+            ? '<button class="add-btn" onclick="addToCart(\'' +
+              it.id +
+              "')\">+ Add</button>"
+            : '<span class="out-badge">Out of Stock</span>';
+          html +=
+            '<div class="food-card' +
+            (it.available ? "" : " unavailable") +
+            '">' +
+            '<div class="food-img-wrap">' +
+            '<img class="food-img" src="' +
+            imgSrc +
+            '" alt="' +
+            it.name +
+            '" loading="lazy"' +
+            " onerror=\"this.src='" +
+            (fallbacks[it.category] || fallbacks["Lunch"]) +
+            "'\"/>" +
+            '<span class="food-cat-tag">' +
+            it.category +
+            "</span>" +
+            "</div>" +
+            '<div class="food-body">' +
+            '<div class="food-name">' +
+            it.name +
+            "</div>" +
+            '<div class="food-desc">' +
+            (it.description || "") +
+            "</div>" +
+            '<div class="food-footer">' +
+            '<span class="food-price">' +
+            fmt(it.price) +
+            "</span>" +
+            addBtn +
+            "</div>" +
+            "</div>" +
+            "</div>";
+        }
+        grid.innerHTML = html;
+      }
+
+      function addToCart(id) {
+        var item = null;
+        for (var i = 0; i < menuCache.length; i++) {
+          if (String(menuCache[i].id) === String(id)) {
+            item = menuCache[i];
+            break;
+          }
+        }
+        if (!item || !item.available) return;
+        var found = false;
+        for (var j = 0; j < cart.length; j++) {
+          if (String(cart[j].item.id) === String(id)) {
+            cart[j].qty++;
+            found = true;
+            break;
+          }
+        }
+        if (!found) cart.push({ item: item, qty: 1 });
+        updateCartUI();
+        showCartToast(item);
+      }
+
+      function removeFromCart(id) {
+        cart = cart.filter(function (c) {
+          return String(c.item.id) !== String(id);
+        });
+        updateCartUI();
+      }
+
+      function changeQty(id, delta) {
+        for (var i = 0; i < cart.length; i++) {
+          if (String(cart[i].item.id) === String(id)) {
+            cart[i].qty += delta;
+            if (cart[i].qty <= 0) {
+              removeFromCart(id);
+              return;
+            }
+            break;
+          }
+        }
+        updateCartUI();
+      }
+
+      function getTotal() {
+        var t = 0;
+        for (var i = 0; i < cart.length; i++)
+          t += cart[i].item.price * cart[i].qty;
+        return t;
+      }
+
+      function updateCartUI() {
+        var count = 0;
+        for (var i = 0; i < cart.length; i++) count += cart[i].qty;
+        document.getElementById("cartCount").textContent = count;
+        renderCartItems();
+      }
+
+      function renderCartItems() {
+        var container = document.getElementById("cartItems");
+        var form = document.getElementById("checkoutForm");
+        if (!cart.length) {
+          container.innerHTML =
+            '<div class="cart-empty"><div class="empty-icon">&#128722;</div><p>Your cart is empty.<br>Add some delicious items!</p></div>';
+          form.style.display = "none";
+          return;
+        }
+        form.style.display = "block";
+        var fallback =
+          "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=120&q=60";
+        var html = "";
+        for (var i = 0; i < cart.length; i++) {
+          var c = cart[i];
+          html +=
+            '<div class="cart-item">' +
+            '<img class="cart-item-img" src="' +
+            (c.item.image || fallback) +
+            '" alt="' +
+            c.item.name +
+            '"' +
+            " onerror=\"this.src='" +
+            fallback +
+            "'\"/>" +
+            '<div class="cart-item-info">' +
+            '<div class="cart-item-name">' +
+            c.item.name +
+            "</div>" +
+            '<div class="cart-item-price">' +
+            fmt(c.item.price * c.qty) +
+            "</div>" +
+            '<div class="qty-controls">' +
+            '<button class="qty-btn" onclick="changeQty(\'' +
+            c.item.id +
+            "',-1)\">&#8722;</button>" +
+            '<span class="qty-num">' +
+            c.qty +
+            "</span>" +
+            '<button class="qty-btn" onclick="changeQty(\'' +
+            c.item.id +
+            "',1)\">+</button>" +
+            "</div>" +
+            "</div>" +
+            '<button class="remove-btn" onclick="removeFromCart(\'' +
+            c.item.id +
+            '\')" title="Remove">&#128465;</button>' +
+            "</div>";
+        }
+        container.innerHTML = html;
+        document.getElementById("cartTotal").textContent = fmt(getTotal());
+      }
+
+      function openCart() {
+        document.getElementById("cartSidebar").classList.add("open");
+        document.getElementById("overlay").classList.add("open");
+        renderCartItems();
+      }
+
+      function closeCart() {
+        document.getElementById("cartSidebar").classList.remove("open");
+        document.getElementById("overlay").classList.remove("open");
+      }
+
+      function selectType(type) {
+        orderType = type;
+        document.getElementById("typeEatin").classList.toggle("selected", type === "eatin");
+        document.getElementById("typeTakeaway").classList.toggle("selected", type === "takeaway");
+      }
+
+      /* ── PROCEED TO PAYMENT ── */
+      var selectedPayMethod = '';
+
+      function proceedToPayment() {
+        if (!cart.length) { alert('Your cart is empty!'); return; }
+
+        // Validate name
+        var name = document.getElementById('custName').value.trim();
+        var nameErr = document.getElementById('nameError');
+        if (!name) {
+          nameErr.classList.add('show');
+          document.getElementById('custName').focus();
+          return;
+        }
+        nameErr.classList.remove('show');
+
+        // Populate payment modal summary
+        var summaryHtml = '';
+        for (var i = 0; i < cart.length; i++) {
+          summaryHtml += '<div class="pay-summary-item"><span>' + cart[i].item.name +
+            ' &times;' + cart[i].qty + '</span><span>' + fmt(cart[i].item.price * cart[i].qty) + '</span></div>';
+        }
+        document.getElementById('paySummaryItems').innerHTML = summaryHtml;
+        document.getElementById('paySummaryTotal').textContent = fmt(getTotal());
+        document.getElementById('mpesaAmount').textContent = fmt(getTotal());
+
+        // Reset payment selection
+        selectedPayMethod = '';
+        ['pmCash','pmMpesa','pmCard'].forEach(function(id) {
+          document.getElementById(id).classList.remove('selected');
+        });
+        document.getElementById('mpesaBox').classList.remove('show');
+        document.getElementById('cardBox').classList.remove('show');
+        document.getElementById('payModalError').classList.remove('show');
+
+        document.getElementById('paymentModal').classList.add('open');
+      }
+
+      function closePaymentModal() {
+        document.getElementById('paymentModal').classList.remove('open');
+      }
+
+      function selectPayMethod(method) {
+        selectedPayMethod = method;
+        document.getElementById('pmCash').classList.toggle('selected',  method === 'Cash');
+        document.getElementById('pmMpesa').classList.toggle('selected', method === 'M-Pesa');
+        document.getElementById('pmCard').classList.toggle('selected',  method === 'Card');
+        document.getElementById('mpesaBox').classList.toggle('show', method === 'M-Pesa');
+        document.getElementById('cardBox').classList.toggle('show',  method === 'Card');
+        document.getElementById('payModalError').classList.remove('show');
+      }
+
+      function confirmPayment() {
+        if (!selectedPayMethod) {
+          document.getElementById('payModalError').classList.add('show');
+          return;
+        }
+
+        var btn = document.getElementById('payConfirmBtn');
+        btn.disabled = true;
+        btn.textContent = 'Placing order...';
+
+        var items = cart.map(function(c) {
+          return { id: c.item.id, name: c.item.name, price: c.item.price, qty: c.qty };
+        });
+
+        var order = {
+          customer_name: document.getElementById('custName').value.trim(),
+          items:         items,
+          total:         getTotal(),
+          order_type:    orderType === 'eatin' ? 'Eat-in' : 'Takeaway',
+          payment:       selectedPayMethod
+        };
+
+        DB.placeOrder(order).then(function(data) {
+          btn.disabled = false;
+          btn.textContent = '\u2705 Confirm & Place Order';
+          if (data.status === 'success') {
+            cart = [];
+            updateCartUI();
+            closeCart();
+            closePaymentModal();
+            document.getElementById('modalOrderId').textContent = data.order_ref;
+            document.getElementById('successModal').classList.add('open');
+            document.getElementById('custName').value = '';
+            selectType('eatin');
+          } else {
+            alert('Error: ' + data.message);
+          }
+        }).catch(function() {
+          btn.disabled = false;
+          btn.textContent = '\u2705 Confirm & Place Order';
+          alert('Could not connect to server.');
+        });
+      }
+
+      function closeModal() {
+        var oid = document.getElementById("modalOrderId").textContent;
+        document.getElementById("successModal").classList.remove("open");
+        if (oid) {
+          document.getElementById("trackInput").value = oid;
+          openTracker();
+          trackOrder();
+        }
+      }
+
+      var trackerAutoRefresh = null;
+      var lastTrackedRef = "";
+
+      function openTracker() {
+        document.getElementById("trackerModal").classList.add("open");
+      }
+
+      function closeTracker() {
+        document.getElementById("trackerModal").classList.remove("open");
+        // Stop auto-refresh when modal is closed
+        clearInterval(trackerAutoRefresh);
+        trackerAutoRefresh = null;
+        lastTrackedRef = "";
+      }
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") { closeTracker(); closePaymentModal(); }
+      });
+
+      function trackOrder() {
+        var id = document
+          .getElementById("trackInput")
+          .value.trim()
+          .toUpperCase();
+        var box = document.getElementById("trackerResult");
+        if (!id) {
+          box.innerHTML =
+            '<div class="tracker-error">Please enter an Order ID.</div>';
+          return;
+        }
+
+        // First call — show loading only if box is empty
+        if (!box.innerHTML || box.innerHTML.indexOf("tracker-card") === -1) {
+          box.innerHTML =
+            '<div class="tracker-error" style="background:#e3f2fd;color:#1565c0;border-color:#90caf9">Looking up order...</div>';
+        }
+
+        DB.getOrderById(id)
+          .then(function (order) {
+            if (!order) {
+              box.innerHTML =
+                '<div class="tracker-error">&#10060; Order not found. Check the ID and try again.</div>';
+              clearInterval(trackerAutoRefresh);
+              trackerAutoRefresh = null;
+              return;
+            }
+
+            // Parse status_history safely — Neon JSONB can return string or array
+            var hist = order.status_history || [];
+            if (typeof hist === "string") {
+              try {
+                hist = JSON.parse(hist);
+              } catch (e) {
+                hist = [];
+              }
+            }
+            if (!Array.isArray(hist)) hist = [];
+
+            var histMap = {};
+            for (var hi = 0; hi < hist.length; hi++) {
+              if (hist[hi] && hist[hi].status)
+                histMap[hist[hi].status] = hist[hi].time;
+            }
+
+            var currentIdx = 0;
+            for (var si = 0; si < STEPS.length; si++) {
+              if (STEPS[si].key === order.status) {
+                currentIdx = si;
+                break;
+              }
+            }
+
+            // If card already rendered for same order, just update status parts (no flash)
+            if (lastTrackedRef === id && box.querySelector(".tracker-card")) {
+              // Update badge
+              var badge = box.querySelector(".tracker-status-badge");
+              if (badge) {
+                badge.className = "tracker-status-badge " + order.status;
+                badge.textContent = order.status;
+              }
+              // Update each step class and time
+              var stepEls = box.querySelectorAll(".tracker-step");
+              for (var si2 = 0; si2 < stepEls.length; si2++) {
+                var isDone2 = si2 < currentIdx;
+                var isActive2 = si2 === currentIdx;
+                stepEls[si2].className =
+                  "tracker-step " +
+                  (isDone2 ? "done" : isActive2 ? "active" : "pending");
+                var iconEl = stepEls[si2].querySelector(".step-icon");
+                if (iconEl)
+                  iconEl.textContent = isDone2 ? "\u2713" : STEPS[si2].icon;
+                var descEl = stepEls[si2].querySelector(".step-desc");
+                if (descEl)
+                  descEl.textContent = isActive2
+                    ? STEPS[si2].desc
+                    : isDone2
+                      ? "Completed"
+                      : "Waiting...";
+                var timeEl = stepEls[si2].querySelector(".step-time");
+                var ts2 = histMap[STEPS[si2].key]
+                  ? fmtTime(histMap[STEPS[si2].key])
+                  : si2 === 0
+                    ? fmtTime(order.created_at)
+                    : "";
+                if (timeEl && ts2) timeEl.textContent = ts2;
+              }
+              // Update bottom message
+              var bottomEl = box.querySelector(
+                ".tracker-done-msg, .tracker-refresh-hint",
+              );
+              if (bottomEl) {
+                if (order.status === "Completed") {
+                  bottomEl.className = "tracker-done-msg";
+                  bottomEl.textContent =
+                    "\uD83C\uDF89 Your order is ready! Thank you for choosing GambiiBite.";
+                } else {
+                  bottomEl.className = "tracker-refresh-hint";
+                  bottomEl.textContent = "Auto-refreshes every 10 seconds.";
+                }
+              }
+              return; // done — no full rebuild
+            }
+
+            // First render — build full card
+            lastTrackedRef = id;
+
+            var stepsHTML = "";
+            for (var i = 0; i < STEPS.length; i++) {
+              var step = STEPS[i];
+              var isDone = i < currentIdx;
+              var isActive = i === currentIdx;
+              var cls = isDone ? "done" : isActive ? "active" : "pending";
+              var iconTxt = isDone ? "&#10003;" : step.icon;
+              var ts = histMap[step.key]
+                ? fmtTime(histMap[step.key])
+                : i === 0
+                  ? fmtTime(order.created_at)
+                  : "";
+              var descTxt = isActive
+                ? step.desc
+                : isDone
+                  ? "Completed"
+                  : "Waiting...";
+              var timeLine = ts
+                ? '<div class="step-time">' + ts + "</div>"
+                : "";
+              var lineEl =
+                i < STEPS.length - 1 ? '<div class="step-line"></div>' : "";
+              stepsHTML +=
+                '<div class="tracker-step ' +
+                cls +
+                '">' +
+                '<div class="step-icon-wrap"><div class="step-icon">' +
+                iconTxt +
+                "</div>" +
+                lineEl +
+                "</div>" +
+                '<div class="step-body">' +
+                '<div class="step-label">' +
+                step.label +
+                "</div>" +
+                '<div class="step-desc">' +
+                descTxt +
+                "</div>" +
+                timeLine +
+                "</div>" +
+                "</div>";
+            }
+
+            var itemsHTML = "";
+            var orderItems = order.items || [];
+            if (typeof orderItems === "string") {
+              try {
+                orderItems = JSON.parse(orderItems);
+              } catch (e) {
+                orderItems = [];
+              }
+            }
+            for (var k = 0; k < orderItems.length; k++) {
+              itemsHTML +=
+                "<span>" +
+                orderItems[k].name +
+                " x" +
+                (orderItems[k].qty || orderItems[k].quantity || 1) +
+                "</span>";
+            }
+
+            var bottomMsg =
+              order.status === "Completed"
+                ? '<div class="tracker-done-msg">&#127881; Your order is ready! Thank you for choosing GambiiBite.</div>'
+                : '<div class="tracker-refresh-hint">Auto-refreshes every 10 seconds.</div>';
+
+            box.innerHTML =
+              '<div class="tracker-card">' +
+              '<div class="tracker-card-top">' +
+              "<div>" +
+              '<div class="tracker-order-id">' +
+              order.order_ref +
+              "</div>" +
+              '<div class="tracker-customer">&#128100; ' +
+              order.customer_name +
+              " &bull; " +
+              order.order_type +
+              " &bull; " +
+              order.payment +
+              "</div>" +
+              "</div>" +
+              '<span class="tracker-status-badge ' +
+              order.status +
+              '">' +
+              order.status +
+              "</span>" +
+              "</div>" +
+              '<div class="tracker-items">' +
+              itemsHTML +
+              "</div>" +
+              '<div class="tracker-total">' +
+              fmt(order.total) +
+              "</div>" +
+              '<div class="tracker-steps">' +
+              stepsHTML +
+              "</div>" +
+              bottomMsg +
+              "</div>";
+
+            // Start auto-refresh only once per tracked order
+            clearInterval(trackerAutoRefresh);
+            if (order.status !== "Completed") {
+              trackerAutoRefresh = setInterval(function () {
+                var currentId = document
+                  .getElementById("trackInput")
+                  .value.trim()
+                  .toUpperCase();
+                if (currentId) trackOrder();
+              }, 8000);
+            }
+          })
+          .catch(function () {
+            // Don't overwrite a valid card on network hiccup
+            if (!box.querySelector(".tracker-card")) {
+              box.innerHTML =
+                '<div class="tracker-error">Could not connect to server. Retrying...</div>';
+            }
+          });
+      }
+
+      var toastTimer = null;
+      function showCartToast(item) {
+        var fallback =
+          "https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=120&q=60";
+        document.getElementById("cartToastImg").src = item.image || fallback;
+        document.getElementById("cartToastImg").onerror = function () {
+          this.src = fallback;
+        };
+        document.getElementById("cartToastName").textContent = item.name;
+        document.getElementById("cartToastPrice").textContent = fmt(item.price);
+        var toast = document.getElementById("cartToast");
+        toast.classList.add("show");
+        /* pulse cart button */
+        var btn = document.querySelector(".cart-btn");
+        btn.style.transform = "scale(1.18)";
+        setTimeout(function () {
+          btn.style.transform = "";
+        }, 200);
+        /* auto-hide after 2.5s */
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toast.classList.remove("show");
+        }, 2500);
+      }
+
+      init();
+    </script>
+  </body>
+</html>

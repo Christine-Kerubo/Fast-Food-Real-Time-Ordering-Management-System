@@ -1,0 +1,296 @@
+/* ============================================================
+   landing.css — GambiiBite Landing Page Styles
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --primary:  #e8420a;
+  --accent:   #f5a623;
+  --dark:     #1a1a2e;
+  --card-bg:  rgba(255, 255, 255, 0.07);
+  --radius:   20px;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: var(--dark);
+}
+
+/* ===== BACKGROUND ===== */
+.bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    linear-gradient(135deg, rgba(26,26,46,0.92) 0%, rgba(15,52,96,0.88) 100%),
+    url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1400&q=80') center/cover no-repeat;
+}
+
+.bg-circles {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.circle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232,66,10,0.15), transparent 70%);
+  animation: float 8s ease-in-out infinite;
+}
+
+.circle:nth-child(1) { width:600px; height:600px; top:-200px;  right:-150px; animation-delay: 0s; }
+.circle:nth-child(2) { width:400px; height:400px; bottom:-100px; left:-100px; animation-delay: 3s; }
+.circle:nth-child(3) {
+  width:300px; height:300px; top:40%; left:30%;
+  animation-delay: 5s;
+  background: radial-gradient(circle, rgba(245,166,35,0.1), transparent 70%);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50%       { transform: translateY(-30px) scale(1.05); }
+}
+
+/* ===== PAGE LAYOUT ===== */
+.page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+}
+
+/* ===== LOGO ===== */
+.logo-wrap {
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.logo {
+  font-size: 3.2rem;
+  font-weight: 900;
+  color: #fff;
+  letter-spacing: -1.5px;
+  line-height: 1;
+}
+
+.logo span { color: var(--accent); }
+
+.logo-emoji {
+  font-size: 2.8rem;
+  display: block;
+  margin-bottom: 8px;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-10px); }
+}
+
+.tagline {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 1rem;
+  margin-top: 8px;
+  letter-spacing: 0.3px;
+}
+
+/* ===== FOOD STRIP ===== */
+.food-strip {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 28px 0;
+  max-width: 500px;
+}
+
+.food-pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 30px;
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.7);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  animation: fadeSlide 0.6s ease both;
+}
+
+.food-pill:nth-child(1) { animation-delay: 0.1s; }
+.food-pill:nth-child(2) { animation-delay: 0.2s; }
+.food-pill:nth-child(3) { animation-delay: 0.3s; }
+.food-pill:nth-child(4) { animation-delay: 0.4s; }
+.food-pill:nth-child(5) { animation-delay: 0.5s; }
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== DIVIDER ===== */
+.divider {
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ===== ROLE CARDS ===== */
+.role-cards {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 460px;
+}
+
+.role-card {
+  flex: 1;
+  min-width: 180px;
+  max-width: 210px;
+  background: var(--card-bg);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius);
+  padding: 32px 20px 28px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  text-decoration: none;
+  display: block;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.role-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+  border-radius: var(--radius);
+}
+
+.role-card.customer::before { background: linear-gradient(135deg, rgba(232,66,10,0.2), rgba(255,107,53,0.1)); }
+.role-card.admin::before    { background: linear-gradient(135deg, rgba(245,166,35,0.2), rgba(255,200,80,0.1)); }
+
+.role-card:hover             { transform: translateY(-6px) scale(1.02); }
+.role-card:hover::before     { opacity: 1; }
+.role-card.customer:hover    { border-color: var(--primary); box-shadow: 0 20px 40px rgba(232,66,10,0.25); }
+.role-card.admin:hover       { border-color: var(--accent);  box-shadow: 0 20px 40px rgba(245,166,35,0.2); }
+
+.role-icon {
+  font-size: 3rem;
+  margin-bottom: 14px;
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+
+.role-name {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 6px;
+  position: relative;
+  z-index: 1;
+}
+
+.role-desc {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1.5;
+  position: relative;
+  z-index: 1;
+}
+
+.role-arrow {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.3);
+  transition: all 0.2s;
+  position: relative;
+  z-index: 1;
+}
+
+.role-card:hover .role-arrow {
+  color: #fff;
+  transform: translateX(4px);
+}
+
+/* ===== STATS BAR ===== */
+.stats-bar {
+  display: flex;
+  gap: 28px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  width: 100%;
+  max-width: 420px;
+}
+
+.stat { text-align: center; }
+
+.stat-num {
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--accent);
+}
+
+.stat-lbl {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 2px;
+}
+
+/* ===== FOOTER NOTE ===== */
+.footer-note {
+  margin-top: 32px;
+  color: rgba(255, 255, 255, 0.2);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 480px) {
+  .logo       { font-size: 2.4rem; }
+  .logo-emoji { font-size: 2.2rem; }
+  .role-cards { gap: 12px; }
+  .role-card  { min-width: 140px; padding: 24px 14px 20px; }
+}

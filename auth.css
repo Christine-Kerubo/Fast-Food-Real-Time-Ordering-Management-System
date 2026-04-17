@@ -1,0 +1,235 @@
+/* ============================================================
+   auth.css — GambiiBite Admin Auth Page Styles
+   ============================================================ */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+/* ===== WRAPPER & BOX ===== */
+.auth-wrap {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-box {
+  background: #fff;
+  border-radius: 20px;
+  padding: 36px 32px;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.4);
+}
+
+/* ===== LOGO ===== */
+.auth-logo {
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #e8420a;
+  text-align: center;
+  margin-bottom: 2px;
+}
+
+.auth-logo span { color: #f5a623; }
+
+.auth-sub {
+  text-align: center;
+  color: #999;
+  font-size: 0.82rem;
+  margin-bottom: 24px;
+}
+
+/* ===== TABS ===== */
+.tabs {
+  display: flex;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #e8e8e8;
+  margin-bottom: 24px;
+}
+
+.tab-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  background: #f9f9f9;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: #999;
+  font-family: inherit;
+}
+
+.tab-btn.active {
+  background: #e8420a;
+  color: #fff;
+}
+
+/* ===== FORM PANELS ===== */
+.form-panel { display: none; }
+.form-panel.active { display: block; }
+
+/* ===== FORM GROUPS ===== */
+.form-group { margin-bottom: 14px; }
+
+.form-group label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  margin-bottom: 5px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.input-wrap { position: relative; }
+
+.form-group input {
+  width: 100%;
+  padding: 11px 40px 11px 40px;
+  border: 1.5px solid #e8e8e8;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  font-family: inherit;
+}
+
+.form-group input:focus {
+  border-color: #e8420a;
+  box-shadow: 0 0 0 3px rgba(232, 66, 10, 0.08);
+}
+
+.form-group input.valid   { border-color: #27ae60; }
+.form-group input.invalid { border-color: #e74c3c; }
+
+/* ===== INPUT ICONS ===== */
+.input-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1rem;
+  pointer-events: none;
+  color: #bbb;
+}
+
+/* ===== SHOW/HIDE PASSWORD EYE ===== */
+.eye-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1rem;
+  color: #bbb;
+  padding: 0;
+  line-height: 1;
+  font-family: inherit;
+}
+
+.eye-btn:hover { color: #e8420a; }
+
+/* ===== FIELD HINTS ===== */
+.field-hint {
+  font-size: 0.72rem;
+  margin-top: 4px;
+  display: none;
+  padding-left: 2px;
+}
+
+.field-hint.error { color: #e74c3c; display: block; }
+.field-hint.ok    { color: #27ae60; display: block; }
+
+/* ===== PASSWORD STRENGTH ===== */
+.pw-strength {
+  height: 4px;
+  border-radius: 2px;
+  margin-top: 6px;
+  background: #eee;
+  overflow: hidden;
+}
+
+.pw-strength-bar {
+  height: 100%;
+  width: 0;
+  border-radius: 2px;
+  transition: width 0.3s, background 0.3s;
+}
+
+.pw-label {
+  font-size: 0.7rem;
+  color: #aaa;
+  margin-top: 3px;
+}
+
+/* ===== SUBMIT BUTTON ===== */
+.submit-btn {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, #e8420a, #ff6b35);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+  margin-top: 6px;
+  font-family: inherit;
+}
+
+.submit-btn:hover    { opacity: 0.9; transform: translateY(-1px); }
+.submit-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+/* ===== MESSAGES ===== */
+.msg {
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+  display: none;
+}
+
+.msg.error   { background: #fdecea; color: #c0392b; border: 1px solid #f5c6cb; }
+.msg.success { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+.msg.show    { display: block; }
+
+/* ===== BACK LINK ===== */
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 18px;
+  color: #aaa;
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.back-link:hover { color: #e8420a; }
+
+/* ===== LOGIN HINT ===== */
+.login-hint {
+  font-size: 0.75rem;
+  color: #bbb;
+  text-align: center;
+  margin-top: 8px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 480px) {
+  .auth-box { padding: 28px 20px; }
+}
